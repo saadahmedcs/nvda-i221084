@@ -1,0 +1,33 @@
+# Virtual environments & Python caches
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Version control, CI, & DVC cache
+.git/
+.github/
+.dvc/
+.dvcignore
+.gitignore
+
+# Secrets & local env files
+.env
+.env.*
+!.env.example
+
+# Heavy local MLflow runs, raw datasets, & non-runtime folders
+mlruns/
+raw/
+monitoring/
+tests/
+DECISIONS.md
+PLAN.md
+README.md
+render.yaml
+
+# Keep evidence/model_manifest.json & evidence/models/, ignore runtime logs/DBs
+evidence/*.db*
+evidence/*.jsonl
+evidence/client_state.json
