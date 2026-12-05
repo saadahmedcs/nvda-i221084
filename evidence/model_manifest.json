@@ -1,12 +1,12 @@
 {
-  "model_version": "nvda-v2",
-  "model_path": "evidence\\models\\nvda-v2.joblib",
+  "model_version": "nvda-v3",
+  "model_path": "C:\\Users\\pc\\AppData\\Local\\Temp\\pytest-of-pc\\pytest-1\\test_agent_offline_once0\\evidence\\models\\nvda-v3.joblib",
   "model_sha256": "805cc9429dd30174e53f60f24217705ff6ce7a7e4c6e42d6fd92635de1482918",
   "trained_through": "2017-02-10",
-  "dataset_path": "data/nvda.csv",
+  "dataset_path": "C:\\Users\\pc\\AppData\\Local\\Temp\\pytest-of-pc\\pytest-1\\test_agent_offline_once0\\evidence\\latest_validated_bars.csv",
   "data_sha256": "6037638e0fd9636d2809a520d7210c8c74c55f47d76f0d87f249b85ff44acbd8",
-  "dvc_rev": "b9c8c703a931cc1da749d2ca92f8bb19c832c244efce81b4fb65dc51dbc20554",
-  "mlflow_run_id": "033e9b70a147463798d50de7465a1095",
+  "dvc_rev": "untracked",
+  "mlflow_run_id": "61128292ebfe4a9cb18414168db81572",
   "metrics": {
     "accuracy": 0.5483870967741935,
     "balanced_accuracy": 0.4957910784118778,
@@ -15,8 +15,8 @@
     "train_samples": 990.0
   },
   "promoted": true,
-  "gate_reason": "passed_vs_incumbent(brier=0.246667<=0.253078,acc=0.5484>=0.5304)",
-  "updated_at_utc": "2026-12-05T07:26:51Z",
-  "active_model_path": "evidence\\models\\active_model.joblib",
+  "gate_reason": "passed_vs_incumbent(brier=0.246667<=0.251667,acc=0.5484>=0.5384)",
+  "updated_at_utc": "2026-12-05T08:36:00Z",
+  "active_model_path": "C:\\Users\\pc\\AppData\\Local\\Temp\\pytest-of-pc\\pytest-1\\test_agent_offline_once0\\evidence\\models\\active_model.joblib",
   "active_model_sha256": "805cc9429dd30174e53f60f24217705ff6ce7a7e4c6e42d6fd92635de1482918"
 }
