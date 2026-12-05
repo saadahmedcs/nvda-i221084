@@ -12,10 +12,10 @@ from src.agent import NVDAIntelligenceAgent
 
 
 def _build_agent_from_env() -> NVDAIntelligenceAgent:
-    roll_no = os.getenv("ROLL_NO", "i221084")
-    mode = os.getenv("MODE", "offline")
+    roll_no = os.getenv("ROLL_NO", "22I-1084")
+    mode = os.getenv("DATA_MODE", "offline")
     session_id = os.getenv("SESSION_ID", "offline-session")
-    data_csv = os.getenv("DATA_CSV", "data/nvda.csv")
+    data_csv = os.getenv("DATASET_PATH", "data/nvda.csv")
     evidence_dir = os.getenv("EVIDENCE_PATH", "evidence")
     manifest_path = os.getenv("MODEL_MANIFEST_PATH", "evidence/model_manifest.json")
     tracking_uri = os.getenv("MLFLOW_TRACKING_URI", "sqlite:///evidence/mlflow.db")

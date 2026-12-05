@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: nvda-mlops-i221084
+    runtime: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn src.api:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: ROLL_NO
+        value: 22I-1084
+      - key: DATA_MODE
+        value: offline
+      - key: SESSION_ID
+        value: offline-session
+      - key: DATASET_PATH
+        value: data/nvda.csv
+      - key: EVIDENCE_PATH
+        value: evidence
+      - key: MODEL_MANIFEST_PATH
+        value: evidence/model_manifest.json
+      - key: MLFLOW_TRACKING_URI
+        value: sqlite:///evidence/mlflow.db

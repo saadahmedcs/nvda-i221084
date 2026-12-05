@@ -494,10 +494,10 @@ class NVDAIntelligenceAgent:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Run NVDA intelligence agent.")
-    parser.add_argument("--roll-no", default=os.getenv("ROLL_NO", "i221084"))
-    parser.add_argument("--mode", default=os.getenv("MODE", "offline"), choices=["offline", "replay"])
+    parser.add_argument("--roll-no", default=os.getenv("ROLL_NO", "22I-1084"))
+    parser.add_argument("--mode", default=os.getenv("DATA_MODE", "offline"), choices=["offline", "replay"])
     parser.add_argument("--session-id", default=os.getenv("SESSION_ID", "offline-session"))
-    parser.add_argument("--data-csv", default=os.getenv("DATA_CSV", "data/nvda.csv"))
+    parser.add_argument("--data-csv", default=os.getenv("DATASET_PATH", "data/nvda.csv"))
     parser.add_argument("--evidence-dir", default=os.getenv("EVIDENCE_PATH", "evidence"))
     parser.add_argument("--manifest", default=os.getenv("MODEL_MANIFEST_PATH", "evidence/model_manifest.json"))
     parser.add_argument("--once", action="store_true", help="Run a single tick and exit.")
