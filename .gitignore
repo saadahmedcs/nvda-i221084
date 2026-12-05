@@ -1,0 +1,53 @@
+# Environments & secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+
+# Raw multi-ticker input dataset (keep large raw files out of Git)
+raw/
+all_stocks_5yr.csv
+
+# Python & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# DVC local cache & temp files (keep .dvc/config and *.dvc / dvc.yaml tracked)
+/data/nvda.csv
+.dvc/tmp/
+.dvc/cache/
+.dvc/state
+.dvc/lock
+
+# MLflow local runs & artifacts
+mlruns/
+mlartifacts/
+
+# Runtime evidence, local replay logs & monitoring data volumes
+evidence/
+!evidence/.gitkeep
+*.log
+*.jsonl
+monitoring/data/
+prometheus_data/
+grafana_data/
+alertmanager_data/
+
+# OS & editor clutter
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
