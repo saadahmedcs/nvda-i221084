@@ -1,64 +1,87 @@
-# NVDA Market Intelligence
+# NVDA Stock Direction MLOps Pipeline (`22I-1084`)
 
-An automated, CPU-only MLOps service that predicts next-trading-session direction for NVIDIA (`NVDA`) daily OHLCV bars (`UP` if next valid `close > current valid `close`, else `DOWN`).
+End-to-end MLOps pipeline for next-bar NVDA stock direction prediction (`prob_up`), featuring data validation, leakage-safe feature engineering, MLflow experiment tracking and model promotion, an autonomous operational agent, Prometheus metrics, and a FastAPI inference service.
 
-## Current Status (Chunk 1 Complete)
+## Live Deployment
 
-- **Ingestion & Normalization (`src/data.py`)**: Filters multi-ticker raw CSV inputs (`Name == "NVDA"`), strips the `Name` column, converts `DD/MM/YYYY` dates into ISO `YYYY-MM-DD`, sorts chronologically, deduplicates dates, validates OHLCV invariants (`low <= open,close <= high`, positive finite prices, non-negative integer volume), and computes canonical JSON SHA-256 snapshot hashes.
-- **Planning & Architecture Docs**: Initial implementation roadmap in `PLAN.md` and design/policy rationale in `DECISIONS.md`.
-- **Environment & Repo Hygiene**: `.gitignore` and `.env.example` configured to keep secrets, raw datasets, and runtime artifacts out of version control.
+* **Base URL:** `https://nvda-mlops-i221084-production.up.railway.app`
+* **Health Check:** `https://nvda-mlops-i221084-production.up.railway.app/health`
+* **Readiness Check:** `https://nvda-mlops-i221084-production.up.railway.app/ready`
+* **Latest Prediction:** `https://nvda-mlops-i221084-production.up.railway.app/prediction/latest`
+* **Agent Status:** `https://nvda-mlops-i221084-production.up.railway.app/agent/status`
+* **Prometheus Metrics:** `https://nvda-mlops-i221084-production.up.railway.app/metrics`
 
-## Repository Structure
+## Architecture & Repository Structure
 
-```text
-.
-├── data/
-│   └── nvda.csv          # Normalized, validated NVDA daily OHLCV dataset
-├── evidence/             # Persistent runtime logs, receipts, manifests & snapshots
-├── monitoring/           # Prometheus, Grafana & Alertmanager configurations (upcoming)
-├── src/
-│   └── data.py           # NVDA filtering, date normalization, OHLCV validation & SHA-256
-├── tests/                # Automated pytest suite (upcoming)
-├── .env.example          # Environment variable template (no secrets)
-├── .gitignore            # Excludes .env, raw CSVs, caches & runtime logs
-├── DECISIONS.md          # Model, drift, promotion & operational design decisions
-├── PLAN.md               # Sprint breakdown & plan evolution log
-└── README.md             # Project overview, setup & usage
+* `src/data.py` — Dataset loading, schema/quality validation, and SHA-256 snapshot verification.
+* `src/features.py` — Past-only rolling technical features and leakage-free target construction.
+* `src/train.py` — Supervised model training (`nvda-v1` through promoted `nvda-v3`), MLflow logging, and manifest generation (`evidence/model_manifest.json`).
+* `src/client.py` — Offline and live/replay market bar client with state persistence.
+* `src/agent.py` — Operational AI agent (`NVDAIntelligenceAgent`) handling fetch, validation, inference, drift detection, retraining, fallback, and decision trace persistence.
+* `src/api.py` — FastAPI REST service exposing health, readiness, latest prediction, agent status, and Prometheus metrics endpoints.
+* `tests/` — Pytest suite verifying data validation, leakage prevention, prediction contracts, duplicate handling, and model promotion/fallback.
+* `Dockerfile` & `.dockerignore` — Containerized runtime configuration for cloud deployment.
+
+## REST API Endpoints
+
+| Endpoint | Method | Description |
+| :--- | :--- | :--- |
+| `/health` | `GET` | Liveness check returning service status and roll number (`22I-1084`). |
+| `/ready` | `GET` | Readiness check verifying active model manifest and dataset availability. |
+| `/prediction/latest` | `GET` | Returns the latest NVDA bar prediction (`prob_up`, predicted direction, model version, and timestamp). |
+| `/agent/status` | `GET` | Returns current operational agent state, last tick summary, drift status, and recent actions. |
+| `/metrics` | `GET` | Exposes Prometheus-formatted operational, latency, drift, and prediction metrics. |
+
+## Environment Variables
+
+Configure via `.env` (see `.env.example`) or cloud service variables:
+
+| Variable | Default / Example | Description |
+| :--- | :--- | :--- |
+| `ROLL_NO` | `22I-1084` | Student identifier included in service metadata and submissions. |
+| `DATA_MODE` | `offline` | Data ingestion mode (`offline` or `replay`). |
+| `DATASET_PATH` | `data/nvda.csv` | Path to the versioned NVDA OHLCV dataset. |
+| `EVIDENCE_PATH` | `evidence` | Directory for model artifacts, manifests, traces, and MLflow DB. |
+| `MODEL_MANIFEST_PATH` | `evidence/model_manifest.json` | Active promoted model manifest path. |
+| `MLFLOW_TRACKING_URI` | `sqlite:///evidence/mlflow.db` | Local SQLite tracking backend for MLflow runs. |
+| `SESSION_ID` | `offline-session` | Replay/evaluation session identifier. |
+| `POLL_SECONDS` | `5` | Agent polling interval in seconds. |
+| `BARS_LIMIT` | `750` | Maximum historical bars window fetched per cycle. |
+| `MARKET_API_URL` | *(optional)* | External replay market API base URL (used when `DATA_MODE=replay`). |
+| `MARKET_API_TOKEN` | *(optional)* | Bearer token for replay market API (never committed to Git). |
+| `SLACK_WEBHOOK_URL` | *(optional)* | Alertmanager / agent alert webhook URL (never committed to Git). |
+
+## Local Setup & Running
+
+1. **Create and activate a virtual environment, then install dependencies:**
+   ```bash
+   python -m venv .venv
+   # Windows PowerShell:
+   .venv\Scripts\Activate.ps1
+   # Linux/macOS:
+   # source .venv/bin/activate
+
+   pip install -r requirements.txt
+   ```
+
+2. **Train and promote models (optional, pre-trained manifest included in `evidence/`):**
+   ```bash
+   python -m src.train
+   ```
+
+3. **Start the FastAPI service:**
+   ```bash
+   uvicorn src.api:app --host 0.0.0.0 --port 7860
+   ```
+
+4. **Run automated tests:**
+   ```bash
+   python -m pytest -q
+   ```
+
+## Docker Build & Run
+
+```bash
+docker build -t nvda-mlops-22i-1084 .
+docker run -p 7860:7860 --env-file .env.example nvda-mlops-22i-1084
 ```
-## Quickstart (Current)
-
-### 1. Environment Setup
-Copy .env.example to .env and populate your institutional roll number and paths:
-
-```Bash
-cp .env.example .env
-```
-
-Install dependencies:
-
-```Bash
-pip install --prefer-binary -r reqs.txt
-```
-
-### 2. Normalize & Validate Dataset
-Run the data ingestion pipeline against the raw multi-ticker CSV to generate data/nvda.csv and print the canonical snapshot SHA-256:
-
-```Bash
-python -m src.data --input raw/all_stocks_5yr.csv --output data/nvda.csv
-```
-
-## Architecture Overview (Target System)
-**Data Pipeline (src/data.py + DVC):** Produces validated YYYY-MM-DD OHLCV snapshots with deterministic canonical JSON SHA-256 hashes and DVC-tracked dataset versions.
-
-**Training & Registry (src/train.py + MLflow):** Trains a past-only StandardScaler + LogisticRegression classifier on CPU, logs parameters/metrics/artifacts to MLflow, enforces a fixed promotion gate, and writes evidence/model_manifest.json.
-
-**Operational Agent & Replay Listener (src/agent.py, src/client.py):** Operates in offline (local CSV only) or replay (authenticated polling against MARKET_API_URL) mode, persisting idempotent prediction and evidence receipts across restarts.
-
-**REST API & Observability (src/api.py + monitoring/):** Serves /health, /ready, /prediction/latest, /metrics, and /agent/status on port 8000, scraped by Prometheus, visualized in Grafana, and routed to Slack via Alertmanager.
-
-## Commercial & Operational Limitations
-Research Signal Only: Outputs directional probabilities for simulated equity research workflows; does not execute orders or constitute investment advice.
-
-No Guarantee of Future Returns: Daily equity returns exhibit low signal-to-noise ratios and non-stationary regime shifts; historical out-of-sample performance does not guarantee future accuracy.
-
-Data & Regime Sensitivity: Predictions depend on timely, valid end-of-day OHLCV bars; malformed inputs or severe distribution/performance drift trigger abstention (ABSTAINED) or automated retraining rather than fabricated estimates.
